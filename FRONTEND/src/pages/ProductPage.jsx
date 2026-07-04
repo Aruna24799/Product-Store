@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link as RouterLink } from 'react-router-dom';
 import {
-  Box, Container, Flex, Image, Heading, Text, Button,
-  Spinner, Alert, AlertIcon, VStack, HStack, useColorModeValue,
+  Box, Container, Flex, Image, Heading, Text, Button, Alert, AlertIcon, VStack, HStack, useColorModeValue,
   useToast, Badge, Divider, Icon, Grid, GridItem, SimpleGrid, Checkbox
 } from '@chakra-ui/react';
 import { FaArrowLeft, FaShoppingCart, FaCheckCircle, FaTruck, FaShieldAlt, FaUndo, FaInfoCircle, FaGift, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
@@ -10,8 +9,9 @@ import { useCart } from '../store/cart.js';
 import { useRecentlyViewed } from "../store/product";
 import RelatedProducts from '../components/ui/RelatedProducts';
 import ProductReviews from '../components/ui/ProductReviews';
+import ProductPageSkeleton from "../components/ui/ProductPageSkeleton";
 
-const API = ( import.meta.env.VITE_API_URL || "" ).replace( /\/$/, "" );
+const API = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 const ProductPage = () => {
   const { id } = useParams();
@@ -83,9 +83,9 @@ const ProductPage = () => {
       try {
         const res = await fetch(`${API}/api/products/${id}/bundle`);
         if (!res.ok) {
-           console.error("Failed to fetch bundle, status:", res.status);
-           setBundleData(null);
-           return;
+          console.error("Failed to fetch bundle, status:", res.status);
+          setBundleData(null);
+          return;
         }
         const data = await res.json();
         if (data.success && data.data && data.data.items.length > 0) {
@@ -174,13 +174,8 @@ const ProductPage = () => {
   };
 
   if (loading) {
-    return (
-      <Flex minH="70vh" align="center" justify="center" direction="column" gap={4}>
-        <Spinner size="xl" color="blue.500" thickness="4px" speed="0.65s" />
-        <Text color={textColor} fontSize="lg">Loading product details...</Text>
-      </Flex>
-    );
-  }
+  return <ProductPageSkeleton />;
+}
 
   if (error || !product) {
     return (
@@ -206,7 +201,7 @@ const ProductPage = () => {
     );
   }
 
-const allImages = [product?.image, ...(product?.images || [])].filter(Boolean);
+  const allImages = [product?.image, ...(product?.images || [])].filter(Boolean);
 
   return (
     <>
@@ -313,7 +308,7 @@ const allImages = [product?.image, ...(product?.images || [])].filter(Boolean);
                 {/* Average Rating */}
                 {product.reviewCount > 0 && (
                   <HStack spacing={2} mt={2}>
-                    {[1,2,3,4,5].map(s => (
+                    {[1, 2, 3, 4, 5].map(s => (
                       <Box key={s} as="span" color={s <= Math.round(product.averageRating) ? 'yellow.400' : 'gray.300'} fontSize="sm">
                         ★
                       </Box>
